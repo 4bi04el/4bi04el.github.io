@@ -23,7 +23,8 @@
 .blog-categories li + li { margin-top: .35rem; }
 .blog-categories button { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: .75rem; padding: .55rem .65rem; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--text); text-align: left; cursor: pointer; }
 .blog-categories button:hover, .blog-categories button[aria-pressed="true"] { border-color: var(--border); background: var(--accent-soft); color: var(--accent); }
-.blog-categories button span { color: var(--muted); font-size: .8rem; }
+.blog-category-label { min-width: 0; }
+.blog-category-count { flex: none; min-width: 1.5em; padding: .05rem .35rem; border-radius: 999px; background: var(--surface-alt); color: var(--muted); font-size: .8rem; text-align: center; }
 .blog-all-categories { margin-top: .55rem; color: var(--accent) !important; font-weight: 700; }
 .blog-sidebar > hr { margin: 1.2rem 0; border: 0; border-top: 1px solid var(--border); }
 .blog-open-source h2 { margin-bottom: .8rem; color: var(--text); font-size: 1rem; }
