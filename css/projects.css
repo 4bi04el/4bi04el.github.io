@@ -1,0 +1,54 @@
+/* Catalog-only additions; shared cards and theme remain in portfolio.css. */
+.projects-catalog .projects-intro { max-width: 48rem; margin-bottom: 2.5rem; }
+.projects-catalog .projects-intro p + p { margin-top: 1rem; }
+.projects-catalog .projects-github { display: inline-flex; align-items: center; gap: .65rem; margin-top: 1.25rem; min-height: 44px; overflow-wrap: anywhere; }
+.projects-catalog .projects-github svg { width: 24px; height: 24px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.projects-catalog .project-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.projects-catalog .project-card { position: relative; }
+.projects-catalog .project-card-body { min-width: 0; }
+.projects-catalog .project-card .title { font-size: 1.4rem; }
+.projects-catalog .tag { max-width: 100%; height: auto; min-height: 2em; white-space: normal; overflow-wrap: anywhere; }
+.projects-catalog .project-details:disabled { min-height: 44px; cursor: default; color: var(--muted); background: var(--surface-alt); border-color: var(--border); }
+.projects-catalog .project-pending { margin-top: .5rem; color: var(--muted); font-size: .8rem; }
+@media (max-width: 700px) {
+    .projects-catalog .project-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Individual project documentation, scoped away from the home and blog. */
+.project-document .project-back { display: inline-block; margin-bottom: 1.5rem; min-height: 44px; }
+.project-doc-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem); align-items: start; gap: clamp(1.5rem, 3vw, 2.75rem); }
+.project-doc-layout > article { min-width: 0; }
+.project-editorial > p { font-size: .85rem; color: var(--muted); }
+.project-doc-meta { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: baseline; font-size: .8rem; color: var(--muted); margin: .5rem 0 1rem; }
+.project-doc-meta .project-status { margin-bottom: 0; }
+.project-doc-cover { margin-bottom: 1.5rem; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; background: var(--surface-alt); }
+.project-doc-cover img { display: block; width: 100%; height: auto; }
+.project-document h1 { overflow-wrap: anywhere; }
+.project-doc-subtitle { font-size: 1.1rem; color: var(--muted); margin-bottom: 1.5rem; }
+.project-doc-content { padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--border); border-radius: 16px; background: var(--surface); overflow-wrap: anywhere; }
+.project-doc-section + .project-doc-section { margin-top: 2rem; }
+.project-doc-section h2, .project-doc-sidebar h2 { font-size: 1.2rem; font-weight: 700; line-height: 1.4; margin-bottom: .8rem; color: var(--text); }
+.project-doc-section h3 { font-weight: 700; margin-bottom: .5rem; }
+.project-doc-section ul { padding-left: 1.25rem; list-style: disc; }
+.project-doc-section li + li { margin-top: .4rem; }
+.project-doc-section p + p { margin-top: 1rem; }
+.project-doc-section figure + figure { margin-top: 1.5rem; }
+.project-doc-section figure img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; }
+.project-doc-section figcaption { color: var(--muted); font-size: .85rem; margin-top: .5rem; }
+.project-doc-section pre { max-width: 100%; overflow-x: auto; padding: 1rem; background: var(--surface-alt); border-radius: 8px; }
+.project-doc-section table { display: block; max-width: 100%; overflow-x: auto; }
+.project-doc-section img { max-width: 100%; }
+.project-doc-section .button { max-width: 100%; height: auto; min-height: 44px; white-space: normal; }
+.project-doc-sidebar { position: sticky; top: 1.5rem; min-width: 0; padding: 1.25rem; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); overflow-wrap: anywhere; }
+.project-doc-sidebar h2 { font-size: 1rem; }
+.project-related-card { display: block; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-bottom: 1rem; }
+.project-related-card img { display: block; width: 100%; height: auto; }
+.project-related-card span { display: block; padding: .6rem .8rem; font-weight: 700; }
+.project-doc-sidebar > .button { width: 100%; margin-bottom: 1.5rem; white-space: normal; height: auto; min-height: 44px; }
+.project-document .projects-github { display: flex; gap: .6rem; align-items: center; min-height: 44px; }
+.project-document .projects-github svg { width: 24px; height: 24px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.projects-catalog a.project-details { min-height: 44px; position: relative; }
+@media (max-width: 900px) {
+    .project-doc-layout { grid-template-columns: minmax(0, 1fr); }
+    .project-doc-sidebar { position: static; }
+}

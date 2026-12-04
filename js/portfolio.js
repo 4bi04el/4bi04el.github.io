@@ -47,8 +47,12 @@
         if (!event.target.closest('.site-header')) closeMenu();
     });
 
-    var sectionLinks = Array.from(links.querySelectorAll('a'));
-    var sections = sectionLinks.map(function (link) { return document.querySelector(link.hash); });
+    var sectionLinks = Array.from(links.querySelectorAll('a')).filter(function (link) {
+        return link.dataset.homeSection || link.getAttribute('href').startsWith('#');
+    });
+    var sections = sectionLinks.map(function (link) {
+        return document.getElementById(link.dataset.homeSection || link.hash.slice(1));
+    });
     var scheduled = false;
     function updateSection() {
         scheduled = false;
@@ -75,6 +79,40 @@
         updateSection();
     });
     updateSection();
+
+    var blogFilter = document.querySelector('[data-blog-filter]');
+    var categoryButtons = Array.from(document.querySelectorAll('[data-category-filter]'));
+    var blogPosts = Array.from(document.querySelectorAll('[data-blog-list] [data-category]'));
+    var filterStatus = document.querySelector('[data-filter-status]');
+    if (blogFilter || categoryButtons.length) {
+        var category = blogFilter && blogFilter.querySelector('select');
+        var selectedCategory = new URLSearchParams(window.location.search).get('categoria') || '';
+        var posts = document.querySelectorAll('.blog-main-column [data-category]');
+        function filterPosts() {
+            var count = 0;
+            posts.forEach(function (post) {
+                post.hidden = selectedCategory !== '' && post.dataset.category !== selectedCategory;
+                if (!post.hidden) count += 1;
+            });
+            if (category) category.value = selectedCategory;
+            categoryButtons.forEach(function (button) {
+                button.setAttribute('aria-pressed', String(button.dataset.categoryFilter === selectedCategory));
+            });
+            if (filterStatus) filterStatus.textContent = count === 1 ? '1 artigo' : count + ' artigos';
+        }
+        if (category) category.addEventListener('change', function () {
+            selectedCategory = category.value;
+            filterPosts();
+        });
+        categoryButtons.forEach(function (button) {
+            button.addEventListener('click', function () {
+                selectedCategory = button.dataset.categoryFilter;
+                filterPosts();
+            });
+        });
+        filterPosts();
+        if (blogFilter) blogFilter.hidden = false;
+    }
 
     // Keep the existing bundle's modal behavior and add keyboard/focus support.
     var returnFocus;
@@ -261,64 +299,4 @@
     desktop.addEventListener('change', update);
     motion.addEventListener('change', update);
     update();
-}());
-
-// Native, on-demand screenshot galleries for project detail dialogs.
-(function () {
-    var galleries = Array.prototype.slice.call(document.querySelectorAll('[data-gallery]'));
-    var activeGallery = null;
-    var startX = null;
-
-    function show(gallery, index) {
-        var frame = gallery.querySelector('.project-gallery');
-        var images = frame.dataset.images.split(',');
-        var current = (index + images.length) % images.length;
-        gallery.dataset.current = String(current);
-        var image = gallery.querySelector('.gallery-image');
-        image.src = images[current];
-        image.alt = 'Captura ' + (current + 1) + ' de ' + images.length + ' — ' + frame.dataset.project;
-        var counter = gallery.querySelector('.gallery-counter');
-        if (counter) counter.textContent = (current + 1) + ' / ' + images.length;
-        Array.prototype.forEach.call(gallery.querySelectorAll('.gallery-dot'), function (dot, dotIndex) {
-            if (dotIndex === current) dot.setAttribute('aria-current', 'true');
-            else dot.removeAttribute('aria-current');
-        });
-    }
-
-    galleries.forEach(function (gallery) {
-        var frame = gallery.querySelector('.project-gallery');
-        var previous = gallery.querySelector('.gallery-previous');
-        var next = gallery.querySelector('.gallery-next');
-        if (previous && next) {
-            previous.addEventListener('click', function () { show(gallery, Number(gallery.dataset.current || 0) - 1); });
-            next.addEventListener('click', function () { show(gallery, Number(gallery.dataset.current || 0) + 1); });
-            gallery.querySelectorAll('.gallery-dot').forEach(function (dot) {
-                dot.addEventListener('click', function () { show(gallery, Number(dot.dataset.slide)); });
-            });
-            frame.addEventListener('pointerdown', function (event) { startX = event.clientX; }, { passive: true });
-            frame.addEventListener('pointerup', function (event) {
-                if (startX === null) return;
-                var delta = event.clientX - startX;
-                startX = null;
-                if (Math.abs(delta) > 45) show(gallery, Number(gallery.dataset.current || 0) + (delta < 0 ? 1 : -1));
-            }, { passive: true });
-            frame.addEventListener('pointercancel', function () { startX = null; });
-        }
-    });
-
-    document.addEventListener('click', function (event) {
-        var trigger = event.target.closest('.modal-trigger');
-        if (!trigger) return;
-        activeGallery = document.getElementById(trigger.dataset.target);
-        if (activeGallery && activeGallery.hasAttribute('data-gallery')) show(activeGallery, 0);
-    });
-
-    document.addEventListener('keydown', function (event) {
-        if (!activeGallery || !activeGallery.classList.contains('is-active')) return;
-        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-        var target = event.target;
-        if (target.closest('button, input, select, textarea, [contenteditable="true"]')) return;
-        event.preventDefault();
-        show(activeGallery, Number(activeGallery.dataset.current || 0) + (event.key === 'ArrowRight' ? 1 : -1));
-    });
 }());

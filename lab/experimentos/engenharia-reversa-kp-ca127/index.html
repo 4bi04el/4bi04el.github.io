@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engenharia reversa da câmera IP KP-CA127 · Gabriel Barbosa</title><meta name="description" content="Investigação da KP-CA127: exposição de credenciais, engenharia reversa de hardware, análise de firmware e funcionamento sem nuvem.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><script src="/js/theme-init.js"></script><link rel="stylesheet" href="/css/main.bundle.css"><link rel="stylesheet" href="/css/portfolio.css"><link rel="stylesheet" href="/css/article.css"><link rel="stylesheet" href="/css/lab-experiments.css"></head><body>
+<header class="site-header">
+    <nav class="site-nav" aria-label="Navegação principal">
+      <a class="site-mark" href="/#inicio" aria-label="Gabriel Barbosa — início">GB<span aria-hidden="true">.</span></a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation-links">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        <span>Menu</span>
+      </button>
+      <div class="nav-links" id="navigation-links">
+        <a href="/projetos/">Projetos</a>
+        <a href="/blog/">Blog</a>
+        <a href="/lab/" aria-current="page">LAB</a>
+        <a href="/#contato">Contato</a>
+      </div>
+      <div class="nav-actions">
+        <a href="https://github.com/4bi04el" class="nav-icon desktop-github" aria-label="GitHub" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7M15 22v-3.4a3 3 0 0 0-.8-2.3c2.7-.3 5.6-1.3 5.6-6A4.7 4.7 0 0 0 18.5 7a4.4 4.4 0 0 0-.1-3.3s-1-.3-3.4 1.3a11.4 11.4 0 0 0-6 0C6.6 3.4 5.6 3.7 5.6 3.7A4.4 4.4 0 0 0 5.5 7a4.7 4.7 0 0 0-1.3 3.3c0 4.7 2.9 5.7 5.6 6A3 3 0 0 0 9 18.6V22" /></svg>
+        </a>
+        <a href="https://github.com/4bi04el" class="nav-icon mobile-github" aria-label="GitHub" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7M15 22v-3.4a3 3 0 0 0-.8-2.3c2.7-.3 5.6-1.3 5.6-6A4.7 4.7 0 0 0 18.5 7a4.4 4.4 0 0 0-.1-3.3s-1-.3-3.4 1.3a11.4 11.4 0 0 0-6 0C6.6 3.4 5.6 3.7 5.6 3.7A4.4 4.4 0 0 0 5.5 7a4.7 4.7 0 0 0-1.3 3.3c0 4.7 2.9 5.7 5.6 6A3 3 0 0 0 9 18.6V22" /></svg>
+        </a>
+        <a href="https://4bi04el.github.io" class="nav-icon" aria-label="Site pessoal" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3 12h18" /></svg>
+        </a>
+        <span class="nav-divider" aria-hidden="true"></span>
+        <button class="theme-toggle nav-icon" type="button" aria-label="Alternar tema" aria-pressed="false">
+          <svg class="theme-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></svg>
+          <svg class="theme-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13A9 9 0 0 1 11 3.5 9 9 0 1 0 20.5 13Z" /></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+<main class="lab-page experiment-page"><div class="experiment-shell"><a class="experiment-back" href="/lab/experimentos/">← Voltar a Meus Experimentos</a><article class="experiment-article"><header class="experiment-article-header"><p class="experiment-kicker">Pesquisa independente</p><h1 class="lab-pixel">Engenharia reversa da câmera IP KP-CA127</h1><dl class="experiment-meta"><div><dt>Área</dt><dd>Cibersegurança / Engenharia reversa</dd></div><div><dt>Status</dt><dd><span class="experiment-status">Em desenvolvimento</span></dd></div><div><dt>Autor</dt><dd>4bi04el</dd></div></dl></header><img class="experiment-hero-cover" src="/img/lab-experiments/assets/capa-card--camera-lab.png" alt="Ilustração de uma câmera IP Ipega KP-CA127" width="1080" height="800" fetchpriority="high"><div class="experiment-article-content"><h2>Engenharia reversa da KP-CA127: credenciais expostas, serviços internos e operação sem nuvem</h2>
+<p><em>Uma investigação de segurança em uma câmera IP de baixo custo revelou falhas no controle de acesso a informações sensíveis, serviços de rede pouco documentados e funcionalidades que permanecem disponíveis mesmo sem conexão com a nuvem.</em></p>
+<p><strong>Projeto:</strong> KP-CA127 — Engenharia reversa e segurança de dispositivos embarcados<br /><strong>Categoria:</strong> Cibersegurança / Engenharia reversa / IoT<br /><strong>Resultados consolidados em:</strong> 27 de novembro de 2026<br /><strong>Estado:</strong> Pesquisa em andamento</p>
+<hr />
+<h2>Introdução</h2>
+<p>Uma câmera de segurança conectada à internet é, antes de tudo, um computador.</p>
+<p>Ela possui processador, memória, firmware, serviços de rede, mecanismos de autenticação e software responsável por capturar, processar, transmitir e armazenar imagens.</p>
+<p>Grande parte dessa estrutura, entretanto, permanece escondida atrás de um aplicativo para celular.</p>
+<p>Para o consumidor, o funcionamento costuma parecer simples: conectar a câmera ao Wi-Fi, instalar o aplicativo, cadastrar o dispositivo e visualizar as imagens. Mas esse processo não explica quais serviços estão disponíveis na rede, quais informações o firmware expõe, com quais servidores o dispositivo tenta se comunicar ou até que ponto ele depende da infraestrutura do fabricante.</p>
+<p>Foi justamente isso que motivou esta investigação.</p>
+<p>O objeto do estudo é uma câmera IP comercializada como <strong>KP-CA127</strong>, identificada internamente como <strong>ANJIA AJL33PC0801</strong>, cuja inspeção apontou a utilização do processador <strong>Fullhan FH8626V100</strong>.</p>
+<p>O objetivo inicial era compreender seu funcionamento e avaliar a possibilidade de utilizar seus recursos de vídeo independentemente da nuvem.</p>
+<p>Conforme a investigação avançou, encontramos comportamentos que deslocaram parte do projeto para a segurança do firmware e de suas interfaces de rede.</p>
+<p>Entre os resultados mais relevantes estão a exposição de informações relacionadas às credenciais da rede Wi-Fi, a divulgação de dados de autenticação de usuários e a presença de serviços internos ainda não identificados.</p>
+<p>Também desmontamos o equipamento, examinamos seu armazenamento e desenvolvemos um ambiente isolado para estudar seu comportamento sem depender de conectividade externa.</p>
+<p>Este artigo documenta os resultados disponíveis até novembro de 2026. Não representa uma auditoria completa do firmware, uma certificação de segurança ou o encerramento da pesquisa.</p>
+<h2>01. Identificação do equipamento</h2>
+<p>Antes de investigar possíveis vulnerabilidades, foi necessário compreender qual dispositivo estava sendo analisado.</p>
+<p>A identificação comercial de um equipamento IoT nem sempre corresponde à identificação utilizada internamente pelo firmware. Dispositivos vendidos sob marcas diferentes podem compartilhar plataformas de hardware, componentes e partes do software embarcado.</p>
+<p>O levantamento inicial da unidade apresentou as seguintes informações:</p>
+<table>
+<thead>
+<tr>
+<th>Informação</th>
+<th>Identificação</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Modelo comercial</td>
+<td>KP-CA127</td>
+</tr>
+<tr>
+<td>Identificação interna</td>
+<td>ANJIA AJL33PC0801</td>
+</tr>
+<tr>
+<td>Firmware informado</td>
+<td>v200828.2104</td>
+</tr>
+<tr>
+<td>Versão de hardware informada</td>
+<td>6a</td>
+</tr>
+<tr>
+<td>Processador identificado visualmente</td>
+<td>Fullhan FH8626V100</td>
+</tr>
+<tr>
+<td>Identificação visual da PCB</td>
+<td>CF2G-DXFR8 V1.1</td>
+</tr>
+</tbody></table>
+<p>As informações de modelo, firmware e versão de hardware foram registradas a partir das interfaces do dispositivo. A identificação dos componentes eletrônicos foi realizada durante a inspeção física.</p>
+<p>As fotografias originais e os registros técnicos ainda precisam ser incorporados de maneira consolidada à documentação pública.</p>
+<p>Essa identificação é importante porque uma vulnerabilidade encontrada em determinada câmera não deve ser automaticamente atribuída a todos os equipamentos que utilizam o mesmo processador ou possuem aparência semelhante.</p>
+<p>Versões diferentes de firmware podem apresentar comportamentos significativamente distintos.</p>
+<h2>02. Informações sensíveis disponíveis sem autenticação</h2>
+<p>Durante a análise dos serviços HTTP e HTTPS, identificamos uma interface baseada em PSIA, um conjunto de especificações utilizado em equipamentos de segurança física e vigilância IP.</p>
+<p>Determinadas rotas responderam a consultas sem exigir previamente a autenticação do solicitante.</p>
+<p>A existência de interfaces públicas não representa necessariamente uma vulnerabilidade. Alguns dispositivos disponibilizam informações operacionais ou de identificação sem exigir credenciais.</p>
+<p>O problema começa quando essas interfaces retornam informações que deveriam possuir acesso restrito.</p>
+<h3>KPCA127-SEC-001 — Exposição da senha Wi-Fi</h3>
+<p>A primeira descoberta relevante ocorreu durante a investigação das interfaces relacionadas à configuração da rede sem fio.</p>
+<p>Segundo os registros experimentais, uma consulta realizada sem autenticação retornou um documento XML contendo informações da configuração Wi-Fi, incluindo um campo preenchido com a credencial da rede utilizada pelo dispositivo.</p>
+<p>Uma comparação controlada, realizada no laboratório, indicou que o valor correspondia à senha configurada na rede de teste.</p>
+<p>O comportamento foi registrado tanto pela interface HTTP quanto pela HTTPS.</p>
+<p>Isso caracteriza uma possível falha grave de controle de acesso: um equipamento que conhece a senha de uma rede não deveria disponibilizá-la a clientes não autenticados.</p>
+<p>A utilização de HTTPS não elimina esse problema.</p>
+<p>Embora o TLS possa proteger os dados durante o transporte, essa proteção não impede que o próprio servidor entregue informações sensíveis a um solicitante que não deveria ter acesso a elas.</p>
+<p>O impacto depende diretamente das condições de instalação do equipamento e da possibilidade de alcançar sua interface de rede.</p>
+<p>Uma câmera instalada em uma rede doméstica ou corporativa poderia, caso apresentasse o mesmo comportamento, comprometer a confidencialidade da credencial utilizada nessa rede.</p>
+<p>No experimento, foi utilizada uma rede dedicada e descartável de laboratório, sem utilização da senha da rede doméstica.</p>
+<p><strong>Identificador interno:</strong> KPCA127-SEC-001.</p>
+<p><strong>Estado:</strong> comportamento observado experimentalmente, com evidências primárias ainda pendentes de consolidação para verificação independente.</p>
+<p>O caminho específico da interface e os valores retornados foram omitidos desta publicação.</p>
+<h3>KPCA127-SEC-002 — Exposição de credenciais de usuário</h3>
+<p>A segunda descoberta ocorreu durante a investigação de uma interface relacionada ao gerenciamento de usuários do dispositivo.</p>
+<p>Os registros experimentais indicam que uma consulta sem autenticação retornou uma estrutura XML contendo informações de contas, incluindo campos associados a nomes de usuário, senhas e tipos de usuário.</p>
+<p>O campo relacionado à senha estava preenchido.</p>
+<p>Para compreender se essas informações possuíam utilidade prática, investigamos também o mecanismo de autenticação do serviço de transmissão de mídia.</p>
+<p>Durante os ensaios RTSP, o equipamento apresentou um desafio de autenticação Digest. Um teste posterior registrou a aceitação de uma autenticação utilizando credenciais associadas à investigação.</p>
+<p>Existe, entretanto, uma limitação documental importante.</p>
+<p>Os registros atualmente consolidados não permitem reconstruir independentemente toda a relação entre a credencial retornada pela interface e a sessão RTSP autorizada.</p>
+<p>Portanto, embora os resultados indiquem uma exposição relevante de informações de autenticação, a cadeia completa de evidências ainda precisa ser recuperada e organizada.</p>
+<p>Até esta etapa, não demonstramos:</p>
+<ul>
+<li>Acesso root ao dispositivo.</li>
+<li>Execução remota de comandos.</li>
+<li>Alteração de configurações administrativas.</li>
+<li>Controle irrestrito do sistema operacional.</li>
+<li>Comprometimento integral do firmware.</li>
+</ul>
+<p>Encontrar uma credencial não equivale automaticamente a obter controle total de um sistema.</p>
+<p><strong>Identificador interno:</strong> KPCA127-SEC-002.</p>
+<p><strong>Estado:</strong> exposição de informações de autenticação relatada nos ensaios, com validação documental complementar pendente.</p>
+<p>Os caminhos específicos das interfaces e as credenciais envolvidas não serão divulgados nesta etapa da pesquisa.</p>
+<h2>03. A superfície de rede é maior do que a interface web</h2>
+<p>A investigação não se limitou aos serviços HTTP e HTTPS.</p>
+<p>O levantamento de rede identificou outros serviços acessíveis por TCP, incluindo interfaces cuja finalidade ainda não foi determinada.</p>
+<table>
+<thead>
+<tr>
+<th>Porta TCP</th>
+<th>Resultado observado</th>
+<th>Identificação</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>23</td>
+<td>Conexão estabelecida</td>
+<td>Possível Telnet; não confirmado</td>
+</tr>
+<tr>
+<td>80</td>
+<td>Serviço funcional</td>
+<td>HTTP</td>
+</tr>
+<tr>
+<td>443</td>
+<td>Serviço funcional</td>
+<td>HTTPS</td>
+</tr>
+<tr>
+<td>1300</td>
+<td>Conexão estabelecida</td>
+<td>Serviço não identificado</td>
+</tr>
+<tr>
+<td>6688</td>
+<td>Conexão estabelecida</td>
+<td>Serviço não identificado</td>
+</tr>
+<tr>
+<td>8554</td>
+<td>Serviço funcional</td>
+<td>RTSP</td>
+</tr>
+</tbody></table>
+<p>A diferença entre uma porta aberta e um serviço identificado é fundamental.</p>
+<p>Conseguir estabelecer uma conexão TCP na porta 23, por exemplo, não comprova automaticamente a existência de um servidor Telnet funcional.</p>
+<p>A associação convencional entre números de portas e protocolos serve como indicação inicial, não como evidência conclusiva.</p>
+<p>O mesmo vale para os serviços encontrados nas portas 1300 e 6688.</p>
+<p>Essas portas despertaram interesse por aparecerem em pesquisas anteriores envolvendo dispositivos relacionados à mesma plataforma de hardware.</p>
+<p>Entretanto, não identificamos conclusivamente os protocolos utilizados pela nossa unidade, seus mecanismos de autenticação ou eventuais funcionalidades administrativas.</p>
+<p>Também não realizamos operações de escrita nas interfaces administrativas para verificar se os problemas de controle de acesso observados nas consultas poderiam afetar operações de modificação.</p>
+<p>Portanto, não existem evidências suficientes para afirmar que toda a API permita operações administrativas sem autenticação.</p>
+<p>A superfície de rede identificada constitui um ponto de partida para novas investigações, e não uma lista de serviços comprovadamente vulneráveis.</p>
+<h2>04. Com quais servidores a câmera tenta se comunicar?</h2>
+<p>Outro eixo da pesquisa foi compreender o comportamento do equipamento quando não consegue alcançar a infraestrutura externa.</p>
+<p>Dispositivos IoT frequentemente utilizam serviços remotos para funcionalidades como descoberta de equipamentos, sincronização de horário, notificações e acesso por aplicativos.</p>
+<p>Nosso interesse era identificar os destinos associados ao tráfego e verificar quais funções continuariam disponíveis em uma rede isolada.</p>
+<h3>Infraestrutura SmartCloud</h3>
+<p>Um dos nomes encontrados nos registros de rede foi:</p>
+<p><code>svr.smartcloudcon.com</code></p>
+<p>Esse domínio também aparece em pesquisas independentes relacionadas ao ecossistema CareCam.</p>
+<p>Em um dos experimentos, utilizamos um endereço IP reservado para documentação, <code>203.0.113.10</code>, associado a um destino controlado de teste.</p>
+<p>A releitura documentada de uma captura de rede registrou 43 pacotes TCP SYN direcionados à porta 443 desse endereço, sem resposta observada dentro do filtro analisado.</p>
+<p>Esses pacotes indicam tentativas de estabelecimento de conexão. Alguns deles podem corresponder a retransmissões de uma mesma tentativa.</p>
+<p>Não representam necessariamente 43 conexões distintas.</p>
+<p>Também não demonstram que uma sessão TLS tenha sido estabelecida ou que informações tenham sido transmitidas aos servidores reais do fabricante.</p>
+<p>O endereço utilizado pertence à faixa TEST-NET-3, reservada para documentação. Ele não representa um servidor real atribuído ao fabricante.</p>
+<h3>DNS e sincronização de horário</h3>
+<p>Registros de outras etapas da investigação também apresentaram referências aos domínios:</p>
+<ul>
+<li>cn.ntp.org.cn</li>
+<li>svr.smartcloudcon.com</li>
+</ul>
+<p>Foram registrados ainda destinos associados a resolvedores DNS públicos, incluindo:</p>
+<ul>
+<li>8.8.8.8</li>
+<li>208.67.222.222</li>
+<li>114.114.114.114</li>
+</ul>
+<p>Outros registros históricos mencionam os endereços 1.1.1.3 e 1.0.0.3 como resolvedores configurados.</p>
+<p>Essas informações foram obtidas em momentos diferentes e ainda precisam ser reunidas em uma cronologia de capturas verificáveis.</p>
+<p>Não seria correto apresentá-las como se todos os destinos tivessem sido observados em uma única sessão.</p>
+<h3>Tentativa de comunicação não significa exfiltração</h3>
+<p>Uma consulta DNS, um pacote SYN, uma conexão estabelecida e uma transferência de dados representam eventos tecnicamente distintos.</p>
+<p>Identificar um domínio externo não comprova que informações pessoais tenham sido enviadas para ele.</p>
+<p>Até esta etapa, não encontramos evidências suficientes para afirmar que a câmera transmitiu dados pessoais para servidores externos durante os ensaios isolados.</p>
+<p>Os resultados indicam tentativas de comunicação externa e a manutenção de determinadas funcionalidades locais mesmo sob condições de restrição de conectividade.</p>
+<p>A finalidade exata de cada comunicação ainda precisa ser investigada.</p>
+<h2>05. Engenharia reversa física: abrindo a KP-CA127</h2>
+<p>A pesquisa deixou de ser exclusivamente uma análise de rede quando desmontamos o equipamento para examinar sua placa.</p>
+<p>Conhecer os componentes físicos ajuda a compreender as limitações da plataforma, identificar documentação técnica e avaliar possibilidades futuras de análise do firmware.</p>
+<h3>Fullhan FH8626V100</h3>
+<p>O principal componente identificado durante a inspeção foi o FH8626V100, da Fullhan Microelectronics.</p>
+<p><img src="/img/lab-experiments/assets/fotoscamera/01-fullhan-fh8626v100.png" alt="Close-up do componente com a inscrição Fullhan FH8626V100." /></p>
+<p><em>Marcação Fullhan FH8626V100 visível no componente identificado como SoC.</em></p>
+<p>Trata-se de um System on Chip, ou SoC, desenvolvido para aplicações de câmeras IP, integrando recursos de processamento de imagem e codificação de vídeo.</p>
+<p>A documentação do fabricante descreve capacidades relacionadas à codificação H.264 e à produção de imagens JPEG, entre outras funcionalidades destinadas a sistemas de vigilância.</p>
+<p>A presença de uma determinada funcionalidade no SoC, entretanto, não garante que ela esteja habilitada no firmware instalado.</p>
+<p>A identificação desse processador permitiu relacionar nossa unidade a outras pesquisas envolvendo plataformas Fullhan e compreender melhor os possíveis caminhos de investigação do sistema embarcado.</p>
+<h3>Memória flash SPI NOR</h3>
+<p>A inspeção visual apontou uma provável memória Macronix na posição U7 da placa.</p>
+<p><img src="/img/lab-experiments/assets/fotoscamera/02-flash-u7-marking.png" alt="Close-up do componente U7 na placa, com parte da marcação visível." /></p>
+<p><em>A marcação de U7 aparece parcialmente; a identificação completa permanece pendente de confirmação.</em></p>
+<p>A identificação levantada foi MX25L6433F, um componente SPI NOR com capacidade nominal de 64 Mbit, equivalente a 8 MiB.</p>
+<p>A marcação física ainda precisa ser novamente conferida nas fotografias originais.</p>
+<p>Essa memória é particularmente relevante para a investigação porque dispositivos embarcados podem armazenar nela componentes como bootloader, kernel, sistema de arquivos e configurações persistentes.</p>
+<p>A organização efetiva da memória desta unidade, entretanto, permanece desconhecida.</p>
+<p>Ainda não obtivemos um dump completo e validado do firmware original.</p>
+<p>Consequentemente, não conhecemos com precisão:</p>
+<ul>
+<li>O mapa de partições.</li>
+<li>A versão do bootloader.</li>
+<li>A versão do kernel.</li>
+<li>A estrutura do sistema de arquivos.</li>
+<li>Os mecanismos internos de recuperação.</li>
+<li>A localização das configurações persistentes.</li>
+</ul>
+<h3>Outros componentes</h3>
+<table>
+<thead>
+<tr>
+<th>Componente</th>
+<th>Identificação preliminar</th>
+<th>Estado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>U7</td>
+<td>Macronix MX25L6433F</td>
+<td>Pendente de confirmação fotográfica</td>
+</tr>
+<tr>
+<td>U8</td>
+<td>ULN2803</td>
+<td>Identificação visual relatada</td>
+</tr>
+<tr>
+<td>U10</td>
+<td>HAA8002D</td>
+<td>Identificação e função pendentes</td>
+</tr>
+<tr>
+<td>PCB</td>
+<td>CF2G-DXFR8 V1.1</td>
+<td>Identificação visual relatada</td>
+</tr>
+</tbody></table>
+<p>A família ULN2803 é conhecida por reunir circuitos utilizados como drivers de corrente. Sua função específica dentro da câmera ainda não foi determinada.</p>
+<p><img src="/img/lab-experiments/assets/fotoscamera/03-u10-haa8002d.png" alt="Close-up do componente U10 com a inscrição HAA8002D." /></p>
+<p><em>Marcação HAA8002D visível em U10; a função do componente não foi determinada.</em></p>
+<p>Também não identificamos conclusivamente todos os componentes relacionados ao sensor de imagem, à alimentação elétrica e às possíveis interfaces físicas de depuração.</p>
+<p><img src="/img/lab-experiments/assets/fotoscamera/04-realtek-8188ftv-marking.png" alt="Close-up de um componente com a inscrição REALTEK 8188FTV." /></p>
+<p><em>Marcação REALTEK 8188FTV visível; sua função nesta unidade não está confirmada.</em></p>
+<p>A engenharia reversa de hardware exige mais do que reconhecer marcações em componentes. É necessário compreender suas conexões, funções e relações com o restante do circuito.</p>
+<h2>06. Uma pesquisa anterior mudou o rumo da investigação</h2>
+<p>Uma referência importante para este projeto foi o trabalho de Amir Aliu, intitulado <a href="https://amiraliu.vercel.app/blog/breaking-into-my-own-camera" target="_blank" rel="noopener noreferrer">Breaking Into My Own IP Camera: From Unauthenticated API to Full Device Compromise</a>.</p>
+<p>Aliu investigou uma câmera identificada como AJL30PG0803, com firmware v201222.1007, também baseada no Fullhan FH8626V100.</p>
+<p>Seu trabalho descreve problemas relacionados ao controle de acesso em interfaces PSIA, exposição de credenciais e serviços internos que permitiram aprofundar a investigação de segurança do equipamento.</p>
+<p>O pesquisador também disponibilizou materiais relacionados ao estudo em seu repositório público, <a href="https://github.com/amiraliuks/ip-camera-research" target="_blank" rel="noopener noreferrer">ip-camera-research</a>.</p>
+<p>As semelhanças com nossa investigação foram relevantes.</p>
+<p>Encontramos interfaces com comportamentos comparáveis e serviços de rede que justificam uma análise mais detalhada.</p>
+<p>Entretanto, existe uma diferença fundamental: a câmera estudada por Aliu não é a mesma unidade analisada neste artigo.</p>
+<p>Os modelos internos e as versões de firmware são diferentes.</p>
+<p>O trabalho externo menciona os identificadores CVE-2026-51402 a CVE-2026-51407, descritos pelo pesquisador como reservados na ocasião da atualização citada. O estado oficial atual de cada registro deve ser consultado individualmente.</p>
+<p>Não atribuímos esses identificadores à KP-CA127.</p>
+<p>Também não reproduzimos as etapas de comprometimento integral descritas no estudo externo, não confirmamos execução remota de comandos e não obtivemos acesso root.</p>
+<p>O trabalho de Aliu serviu como referência para compreender a plataforma, formular hipóteses e orientar novas etapas da investigação.</p>
+<p>A contribuição deste projeto está na documentação independente do comportamento da unidade KP-CA127 examinada, e não na reivindicação de originalidade sobre classes de vulnerabilidades anteriormente relatadas.</p>
+<h2>07. Uma vulnerabilidade publicada para o mesmo modelo interno</h2>
+<p>Durante a pesquisa bibliográfica, encontramos uma referência especialmente relevante: a CVE-2026-85083.</p>
+<p>O alerta ICSA-26-251-01, publicado pela Cybersecurity and Infrastructure Security Agency (CISA), em setembro de 2026, descreve uma vulnerabilidade relacionada ao uso de credenciais embutidas no bootloader de uma versão específica da câmera ANJIA AJL33PC0801.</p>
+<p>O problema está associado ao acesso físico ao equipamento e pode afetar a segurança dos mecanismos de inicialização.</p>
+<p>A versão mencionada no alerta possui as seguintes identificações:</p>
+<ul>
+<li>Firmware: linux_linux_202008261138_svn13796</li>
+<li>Bootloader: U-Boot 2010.06</li>
+<li>Compilação: 26 de agosto de 2020</li>
+</ul>
+<p>Nossa unidade informa o firmware v200828.2104.</p>
+<p>Apesar da coincidência na identificação interna do modelo, ainda não verificamos se o bootloader instalado corresponde à versão indicada no alerta.</p>
+<table>
+<thead>
+<tr>
+<th>Característica</th>
+<th>Alerta da CISA</th>
+<th>Unidade examinada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Modelo interno</td>
+<td>AJL33PC0801</td>
+<td>AJL33PC0801</td>
+</tr>
+<tr>
+<td>Firmware</td>
+<td>Compilação específica</td>
+<td>v200828.2104</td>
+</tr>
+<tr>
+<td>Bootloader</td>
+<td>U-Boot 2010.06</td>
+<td>Desconhecido</td>
+</tr>
+<tr>
+<td>Vulnerabilidade</td>
+<td>Publicada para a versão identificada</td>
+<td>Não verificada</td>
+</tr>
+</tbody></table>
+<p>Portanto, a aplicabilidade da CVE-2026-85083 à unidade examinada permanece indeterminada.</p>
+<p>A existência de uma vulnerabilidade publicada para o mesmo modelo interno não constitui prova de que todas as versões comercializadas apresentem o mesmo problema.</p>
+<p>Para esta pesquisa, o alerta reforça a importância de identificar corretamente os mecanismos de inicialização e obter, futuramente, uma cópia íntegra do firmware original.</p>
+<h2>08. O sistema embarcado e a possibilidade de utilizar OpenIPC</h2>
+<p>Um dos objetivos de longo prazo da investigação é compreender suficientemente o funcionamento interno da câmera para avaliar alternativas de operação local mais controláveis.</p>
+<p>Entre os projetos estudados está o OpenIPC, uma iniciativa de desenvolvimento de firmware aberto para câmeras IP.</p>
+<p>O projeto contempla plataformas de diferentes fabricantes, incluindo processadores Fullhan.</p>
+<p>Na documentação consultada durante a pesquisa, o FH8626V100 aparece com suporte em desenvolvimento, classificado como Work in progress, com instalação manual destinada a usuários experientes.</p>
+<p>Isso não significa que exista uma imagem pronta e validada para a KP-CA127.</p>
+<p>Mesmo dispositivos que compartilham o mesmo SoC podem apresentar diferenças relevantes:</p>
+<ul>
+<li>Sensores de imagem.</li>
+<li>Capacidade e organização da memória flash.</li>
+<li>Configuração dos componentes eletrônicos.</li>
+<li>Inicialização do hardware.</li>
+<li>Drivers e periféricos.</li>
+<li>Mecanismos de recuperação.</li>
+</ul>
+<p>A instalação de um firmware incompatível pode impedir a inicialização do equipamento.</p>
+<p>Até esta etapa, não obtivemos uma sessão de shell, não identificamos conclusivamente o bootloader e não possuímos um backup validado da memória flash.</p>
+<p>Por esses motivos, nenhuma instalação de firmware alternativo foi realizada.</p>
+<p>A prioridade permanece preservar o equipamento funcional e trabalhar com métodos reversíveis, documentados e adequadamente validados.</p>
+<p>A possibilidade de substituir ou personalizar o firmware continua sendo uma hipótese de trabalho.</p>
+<h2>09. Construindo um laboratório de rede isolado</h2>
+<p>Para investigar o comportamento da câmera com maior controle, desenvolvemos um ambiente de rede separado da infraestrutura doméstica.</p>
+<p>O laboratório utiliza um computador com Linux Mint e um adaptador USB Atheros AR9271, responsável por disponibilizar um ponto de acesso Wi-Fi dedicado.</p>
+<p>A arquitetura foi desenvolvida para permitir comunicação local entre o computador e a câmera, restringindo o encaminhamento para outras redes.</p>
+<p>Entre os componentes empregados estão:</p>
+<ul>
+<li>Ponto de acesso Wi-Fi dedicado.</li>
+<li>Atribuição controlada de endereços IPv4 por DHCP.</li>
+<li>Regras de filtragem utilizando nftables.</li>
+<li>Restrições de encaminhamento entre interfaces.</li>
+<li>Monitoramento de tráfego.</li>
+<li>Mecanismos de verificação das regras de isolamento.</li>
+</ul>
+<p>A finalidade dessa estrutura é reduzir a exposição do ambiente doméstico e permitir a observação do comportamento de rede do dispositivo.</p>
+<h3>O laboratório também precisa ser auditado</h3>
+<p>Durante o desenvolvimento, encontramos problemas que não estavam relacionados diretamente à câmera.</p>
+<p>O adaptador USB apresentou desconexões e falhas de comunicação em determinadas etapas.</p>
+<p>Também foram necessárias correções nos mecanismos de autorização temporária de conexões, especialmente relacionadas à expiração das permissões, à integridade das regras e à recuperação de sessões.</p>
+<p>Em uma das etapas de desenvolvimento, a suíte automatizada dos componentes de software do laboratório registrou 118 testes offline aprovados.</p>
+<p>Esses testes se referem aos mecanismos implementados no ambiente de pesquisa, não à existência de 118 propriedades de segurança verificadas na câmera.</p>
+<p>A última rodada operacional de uma dessas funcionalidades ainda apresentou falhas e foi interrompida para correção.</p>
+<p>Esses incidentes evidenciam uma questão importante: um ambiente utilizado para pesquisas de segurança também precisa ser submetido a validações.</p>
+<p>Uma falha no próprio laboratório pode comprometer a interpretação dos resultados.</p>
+<p>As conclusões sobre funcionamento offline permanecem limitadas às condições dos ensaios em que o isolamento foi considerado operacional.</p>
+<h2>10. Uma câmera que continua funcionando sem a nuvem</h2>
+<p>Uma das conclusões mais interessantes da investigação é que determinadas funcionalidades da KP-CA127 permanecem disponíveis localmente.</p>
+<p>Os registros experimentais incluem:</p>
+<ul>
+<li>Associação da câmera ao ponto de acesso dedicado.</li>
+<li>Atribuição de endereço IPv4 por DHCP.</li>
+<li>Respostas das interfaces HTTP e HTTPS.</li>
+<li>Acesso ao serviço RTSP.</li>
+<li>Transmissão local de vídeo e áudio.</li>
+<li>Reconhecimento do armazenamento microSD.</li>
+<li>Consulta a determinadas informações operacionais.</li>
+</ul>
+<p>Esses resultados indicam que o aplicativo do fabricante e sua infraestrutura externa não são necessários para todas as operações básicas do equipamento.</p>
+<p>Isso não significa que a câmera seja completamente independente da nuvem.</p>
+<p>Ainda não verificamos integralmente funcionalidades como provisionamento inicial, notificações remotas, mecanismos avançados de detecção e todos os recursos disponibilizados pelo aplicativo.</p>
+<p>Também não comprovamos que o comportamento permaneça idêntico após uma restauração de fábrica ou em todas as possíveis configurações.</p>
+<p>A conclusão, portanto, é limitada, mas relevante: determinados recursos de captura, transmissão de mídia e armazenamento podem permanecer disponíveis em uma rede local isolada.</p>
+<p>Essa característica abre possibilidades para o desenvolvimento de sistemas de monitoramento que reduzam a dependência de serviços externos.</p>
+<h2>11. Streaming RTSP: vídeo e áudio pela rede local</h2>
+<p>O serviço RTSP foi identificado na porta TCP/8554.</p>
+<p>RTSP, ou Real Time Streaming Protocol, é um protocolo utilizado para controlar sessões de transmissão de mídia em tempo real.</p>
+<p>Durante a investigação, o equipamento apresentou um mecanismo de autenticação Digest.</p>
+<p>Esse mecanismo está relacionado à autenticação das solicitações e não significa, por si só, que todo o fluxo audiovisual seja criptografado.</p>
+<p>Os registros disponíveis apresentam as seguintes características:</p>
+<table>
+<thead>
+<tr>
+<th>Característica</th>
+<th>Resultado registrado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Protocolo</td>
+<td>RTSP</td>
+</tr>
+<tr>
+<td>Porta</td>
+<td>TCP/8554</td>
+</tr>
+<tr>
+<td>Codec de vídeo</td>
+<td>H.264</td>
+</tr>
+<tr>
+<td>Codec de áudio</td>
+<td>PCM μ-law</td>
+</tr>
+<tr>
+<td>Resolução principal registrada</td>
+<td>1920 × 1080</td>
+</tr>
+<tr>
+<td>Resolução adicional registrada</td>
+<td>640 × 360</td>
+</tr>
+<tr>
+<td>Autenticação observada</td>
+<td>Digest</td>
+</tr>
+</tbody></table>
+<p>Esses valores correspondem aos fluxos examinados durante a investigação e ainda precisam ser acompanhados pelos respectivos registros técnicos sanitizados.</p>
+<p>As resoluções observadas nos fluxos RTSP não devem ser automaticamente atribuídas às gravações produzidas no cartão microSD.</p>
+<p>Uma câmera pode utilizar diferentes parâmetros de codificação para transmissão ao vivo, gravação local e visualização em dispositivos móveis.</p>
+<p>A disponibilidade de um serviço de mídia local é especialmente interessante porque permite investigar possibilidades de integração com aplicações de monitoramento independentes do aplicativo original.</p>
+<h2>12. Investigando o armazenamento microSD</h2>
+<p>Também examinamos o comportamento da câmera em relação ao armazenamento removível.</p>
+<p>Para os experimentos, utilizamos um cartão microSD de 4 GB, preparado com o sistema de arquivos FAT32.</p>
+<p>Antes da inserção, a interface de consulta ao armazenamento apresentava o seguinte estado:</p>
+<pre><code class="language-text">status: remove unmount
+</code></pre>
+<p>Após a instalação, os registros passaram a indicar:</p>
+<pre><code class="language-text">status: insert mount
+totalSize: 3863120KB
+usedSize: 172KB
+freeSize: 3862948KB
+</code></pre>
+<p>Esses valores foram preservados conforme reportados pelo firmware. Não determinamos se a unidade KB utilizada pela interface corresponde a uma representação decimal ou binária.</p>
+<p>A mudança de estado indica que o equipamento reconheceu e montou o cartão.</p>
+<p>Posteriormente, o armazenamento foi retirado e examinado em um computador Linux, utilizando montagem somente para leitura.</p>
+<h3>Estrutura dos arquivos</h3>
+<p>O inventário documentado apresentou a seguinte organização:</p>
+<pre><code class="language-text">/
+├── 0/
+│   ├── date.txt
+│   └── 2026-11-23/
+│       ├── 1.ps
+│       └── filedes.txt
+└── Event/
+</code></pre>
+<p>O arquivo 1.ps apresentava 3.676.960 bytes, aproximadamente 3,5 MiB.</p>
+<p>A organização sugere uma possível estrutura baseada em canais, datas e índices de gravação.</p>
+<p>A pasta Event pode estar relacionada a eventos registrados pelo equipamento.</p>
+<p>Essas interpretações permanecem como hipóteses até que a função dos arquivos auxiliares e dos diretórios seja confirmada.</p>
+<h3>O formato MPEG Program Stream</h3>
+<p>Registros anteriores da investigação associaram os arquivos de extensão .ps ao formato MPEG Program Stream, também conhecido como MPEG-PS, contendo vídeo H.264 e áudio.</p>
+<p>Esse formato pode ser analisado por ferramentas multimídia como FFmpeg e FFplay, desde que o conteúdo corresponda à estrutura esperada.</p>
+<p>A extensão do arquivo, isoladamente, não é suficiente para identificar seu formato interno.</p>
+<p>Também não recuperamos, na documentação consolidada atual, todos os registros necessários para confirmar a resolução, a taxa de quadros e os parâmetros de codificação dessas gravações.</p>
+<p>A possibilidade de utilizar formatos analisáveis por ferramentas independentes é relevante para o desenvolvimento futuro de sistemas próprios de gerenciamento de mídia.</p>
+<h3>Segmentação de vídeo e fotografias periódicas</h3>
+<p>Os registros históricos da investigação mencionam gravações divididas em segmentos de aproximadamente dez minutos.</p>
+<p>Também foram relatadas fotografias JPEG produzidas em intervalos próximos de três minutos.</p>
+<p>Entretanto, os arquivos originais necessários para revalidar integralmente esses comportamentos ainda não foram reincorporados à documentação consolidada.</p>
+<p>Por esse motivo, esses intervalos não são apresentados como especificações comprovadas do firmware.</p>
+<p>A confirmação dependerá da recuperação das amostras, análise de seus metadados e observação controlada de novas gravações.</p>
+<h2>13. O relógio interno da câmera</h2>
+<p>Durante a análise do armazenamento, observamos uma diferença entre a data indicada pela estrutura dos arquivos e a data da inspeção.</p>
+<p>O diretório encontrado apresentava a identificação 2026-11-23, enquanto a inspeção ocorreu em 27 de novembro de 2026.</p>
+<p>Também existiam registros de tentativas de comunicação relacionadas à sincronização de horário.</p>
+<p>Uma possível explicação seria a utilização de um relógio interno desatualizado ou alguma limitação na sincronização durante o funcionamento sem internet.</p>
+<p>Entretanto, a existência de um diretório com data anterior não comprova, isoladamente, uma falha no relógio.</p>
+<p>Os arquivos também podem ter sido produzidos em uma etapa anterior da investigação.</p>
+<p>Ainda não estabelecemos uma relação causal entre as tentativas de sincronização e as datas registradas no armazenamento.</p>
+<p>Esse comportamento merece investigação porque a consistência temporal é importante para sistemas de vigilância.</p>
+<p>Horários incorretos podem dificultar a organização de gravações, a localização de eventos e a correlação de informações com outras fontes.</p>
+<h2>14. O que a investigação demonstrou até agora?</h2>
+<p>O estado atual da pesquisa pode ser organizado em três categorias.</p>
+<h3>Resultados experimentais registrados</h3>
+<ul>
+<li>Exposição de informações sensíveis em interfaces PSIA consultadas sem autenticação.</li>
+<li>Retorno de informações associadas à configuração da rede Wi-Fi.</li>
+<li>Retorno de informações relacionadas a credenciais de usuários.</li>
+<li>Aceitação de autenticação em um ensaio RTSP.</li>
+<li>Existência de serviços TCP adicionais.</li>
+<li>Disponibilidade de transmissão local de mídia.</li>
+<li>Reconhecimento de armazenamento microSD.</li>
+<li>Tentativas de comunicação externa durante os experimentos.</li>
+</ul>
+<p>Esses resultados foram registrados durante a investigação, mas nem todos possuem evidências primárias consolidadas para reprodução independente nesta publicação.</p>
+<h3>Informações apoiadas por pesquisas e documentação externas</h3>
+<ul>
+<li>Características gerais da plataforma Fullhan FH8626V100.</li>
+<li>Existência de pesquisas sobre equipamentos relacionados.</li>
+<li>Publicação da CVE-2026-85083 para uma versão específica do modelo AJL33PC0801.</li>
+<li>Desenvolvimento de suporte a plataformas Fullhan pelo OpenIPC.</li>
+</ul>
+<h3>Hipóteses e resultados ainda não demonstrados</h3>
+<ul>
+<li>Identificação conclusiva dos serviços TCP desconhecidos.</li>
+<li>Existência de um servidor Telnet funcional.</li>
+<li>Execução de comandos no sistema operacional.</li>
+<li>Acesso root.</li>
+<li>Aplicabilidade da CVE-2026-85083 à unidade examinada.</li>
+<li>Estrutura completa do firmware e de suas partições.</li>
+<li>Exfiltração de dados para servidores externos.</li>
+<li>Independência integral da infraestrutura do fabricante.</li>
+<li>Compatibilidade da placa com firmware alternativo.</li>
+<li>Intervalos exatos de gravação e produção de fotografias.</li>
+</ul>
+<p>Essa separação é necessária para evitar que possibilidades técnicas sejam confundidas com descobertas comprovadas.</p>
+<h2>15. Recomendações de segurança</h2>
+<p>Considerando os comportamentos observados durante a investigação, proprietários de equipamentos semelhantes podem adotar medidas preventivas para reduzir sua exposição.</p>
+<p>Entre elas:</p>
+<ul>
+<li>Evitar a exposição direta das interfaces da câmera à internet.</li>
+<li>Utilizar uma rede dedicada ou segmentada para dispositivos IoT.</li>
+<li>Restringir a comunicação entre a câmera e equipamentos que não precisam acessá-la.</li>
+<li>Revisar mecanismos de encaminhamento de portas e descoberta automática.</li>
+<li>Verificar a disponibilidade de atualizações oficiais de firmware.</li>
+<li>Substituir credenciais potencialmente expostas.</li>
+<li>Avaliar a necessidade de conectividade externa para cada funcionalidade utilizada.</li>
+</ul>
+<p>Alterar uma senha, isoladamente, não corrige uma interface que continua disponibilizando a nova credencial sem autenticação.</p>
+<p>O isolamento de rede pode reduzir a superfície de exposição, mas não elimina uma vulnerabilidade existente no firmware.</p>
+<p>As medidas devem ser adaptadas às necessidades de cada instalação e não substituem uma eventual correção do fabricante.</p>
+<h2>16. Divulgação responsável</h2>
+<p>Todos os testes descritos neste artigo foram realizados em equipamento próprio, dentro de um ambiente de pesquisa controlado.</p>
+<p>O escopo está limitado à unidade examinada e às condições experimentais registradas.</p>
+<p>Não foram realizados testes em dispositivos pertencentes a terceiros.</p>
+<p>Os identificadores KPCA127-SEC-001 e KPCA127-SEC-002 são referências internas utilizadas para organizar as descobertas. Não representam registros CVE oficialmente atribuídos.</p>
+<p>Esta publicação omite deliberadamente:</p>
+<ul>
+<li>Credenciais reais.</li>
+<li>Caminhos exatos das interfaces que retornaram informações sensíveis.</li>
+<li>Identificadores particulares do equipamento.</li>
+<li>Informações privadas da infraestrutura de pesquisa.</li>
+<li>Capturas integrais que possam conter dados de autenticação.</li>
+<li>Procedimentos operacionais que facilitem acesso não autorizado a equipamentos semelhantes.</li>
+</ul>
+<p>A omissão desses elementos não altera a natureza técnica dos comportamentos observados, mas limita a reprodução imediata das falhas por terceiros.</p>
+<p>O estado de eventual comunicação das descobertas aos responsáveis pelo produto ainda não está documentado nesta versão pública. Também não foi confirmada a existência de correções específicas para os comportamentos encontrados.</p>
+<p>A publicação de detalhes adicionais deverá considerar a consolidação das evidências, o estado das vulnerabilidades e os riscos associados à divulgação.</p>
+<p>Não atribuímos os resultados a outros modelos ou versões de firmware que não tenham sido efetivamente examinados.</p>
+<h2>17. Próximas etapas</h2>
+<p>A investigação permanece aberta e possui diferentes caminhos de continuidade.</p>
+<h3>Consolidação das evidências</h3>
+<p>Organizar os registros experimentais existentes, recuperar capturas originais, documentar as condições de cada ensaio e produzir versões sanitizadas que permitam uma avaliação técnica independente.</p>
+<h3>Identificação dos serviços internos</h3>
+<p>Compreender a finalidade dos serviços TCP ainda desconhecidos e determinar quais protocolos e mecanismos de autenticação estão presentes.</p>
+<h3>Análise do firmware</h3>
+<p>Identificar os mecanismos de inicialização, compreender a estrutura da memória flash e avaliar métodos seguros de preservação do firmware original.</p>
+<h3>Documentação do hardware</h3>
+<p>Produzir um levantamento fotográfico dos componentes, revisar suas marcações e estabelecer níveis de confiança para cada identificação.</p>
+<h3>Caracterização das gravações</h3>
+<p>Analisar os formatos de mídia, os codecs, os intervalos de segmentação, os mecanismos de indexação e os parâmetros de armazenamento.</p>
+<h3>Desenvolvimento do laboratório</h3>
+<p>Aprimorar os mecanismos de isolamento, monitoramento, verificação de integridade e recuperação de sessões, corrigindo os problemas encontrados nas etapas anteriores.</p>
+<h3>Operação independente da nuvem</h3>
+<p>Investigar possibilidades de integração da câmera com sistemas locais de monitoramento, armazenamento e gerenciamento de mídia, reduzindo a dependência da infraestrutura externa.</p>
+<p>A instalação de firmware alternativo permanece condicionada à existência de um backup confiável, compatibilidade demonstrada e mecanismos de recuperação adequadamente validados.</p>
+<h2>Conclusão</h2>
+<p>A investigação da KP-CA127 começou com uma pergunta relativamente simples:</p>
+<p>Quanto de uma câmera IP comercial continua funcionando quando retiramos a nuvem da equação?</p>
+<p>Os resultados iniciais indicam que uma parte relevante de suas funcionalidades pode permanecer disponível localmente.</p>
+<p>Encontramos serviços de mídia acessíveis pela rede, mecanismos de armazenamento independentes do aplicativo e uma plataforma de hardware que permite aprofundar a investigação do sistema embarcado.</p>
+<p>Também encontramos comportamentos preocupantes relacionados ao controle de acesso.</p>
+<p>Uma interface que disponibiliza informações de configuração Wi-Fi sem autenticação representa um risco relevante. A presença de informações associadas às credenciais de usuários reforça a necessidade de investigar os mecanismos de proteção utilizados pelo firmware.</p>
+<p>Entretanto, uma investigação de segurança não termina quando encontramos uma senha, uma porta aberta ou uma referência a uma vulnerabilidade publicada.</p>
+<p>É necessário compreender as condições em que cada resultado ocorre, preservar as evidências e estabelecer os limites de cada conclusão.</p>
+<p>A existência de pesquisas sobre equipamentos relacionados oferece caminhos importantes, mas não substitui a validação específica da unidade analisada.</p>
+<p>Não temos uma câmera completamente comprometida. Não obtivemos acesso root. Não instalamos um firmware alternativo.</p>
+<p>Temos uma unidade com comportamentos de segurança preocupantes registrados experimentalmente, uma superfície de rede parcialmente desconhecida e possibilidades concretas de operação local.</p>
+<p>O restante ainda precisa ser demonstrado.</p>
+<p>Este artigo representa a primeira etapa pública de uma investigação que permanece em andamento.</p>
+<hr />
+<h2>Referências e estudos relacionados</h2>
+<p><strong>1. Amir Aliu — Breaking Into My Own IP Camera: From Unauthenticated API to Full Device Compromise</strong></p>
+<p>Pesquisa sobre a câmera AJL30PG0803, baseada na plataforma Fullhan FH8626V100.</p>
+<p><a href="https://amiraliu.vercel.app/blog/breaking-into-my-own-camera" target="_blank" rel="noopener noreferrer">https://amiraliu.vercel.app/blog/breaking-into-my-own-camera</a></p>
+<p><strong>2. Amir Aliu — ip-camera-research</strong></p>
+<p>Repositório com documentação e materiais relacionados à investigação.</p>
+<p><a href="https://github.com/amiraliuks/ip-camera-research" target="_blank" rel="noopener noreferrer">https://github.com/amiraliuks/ip-camera-research</a></p>
+<p><strong>3. CISA — ICSA-26-251-01: CareCam Pro IP Cameras</strong></p>
+<p>Alerta relacionado à CVE-2026-85083, aplicável à versão específica do equipamento identificada na publicação.</p>
+<p><a href="https://www.cisa.gov/news-events/ics-advisories/icsa-26-251-01" target="_blank" rel="noopener noreferrer">https://www.cisa.gov/news-events/ics-advisories/icsa-26-251-01</a></p>
+<p><strong>4. CVE-2026-85083 — CVE Program</strong></p>
+<p>Registro oficial da vulnerabilidade.</p>
+<p><a href="https://www.cve.org/CVERecord?id=CVE-2026-85083" target="_blank" rel="noopener noreferrer">https://www.cve.org/CVERecord?id=CVE-2026-85083</a></p>
+<p><strong>5. OpenIPC — Fullhan</strong></p>
+<p>Documentação de compatibilidade e estado de desenvolvimento do suporte a processadores Fullhan.</p>
+<p><a href="https://openipc.org/cameras/vendors/fullhan" target="_blank" rel="noopener noreferrer">https://openipc.org/cameras/vendors/fullhan</a></p>
+<p><strong>6. Fullhan Microelectronics — FH8626V100</strong></p>
+<p>Documentação técnica do processador.</p>
+<p><a href="https://www.fullhan.com/en/uploads/2021/11/163722473694644.pdf" target="_blank" rel="noopener noreferrer">https://www.fullhan.com/en/uploads/2021/11/163722473694644.pdf</a></p>
+<p><strong>7. RFC 5737 — IPv4 Address Blocks Reserved for Documentation</strong></p>
+<p>Referência para os endereços IPv4 reservados para documentação, incluindo a faixa TEST-NET-3 utilizada nos exemplos desta investigação.</p>
+<p><a href="https://www.rfc-editor.org/rfc/rfc5737" target="_blank" rel="noopener noreferrer">https://www.rfc-editor.org/rfc/rfc5737</a></p>
+<hr />
+<p><em>Pesquisa independente desenvolvida no Laboratório 4bi04el.</em></p>
+<p><em>Os resultados estão limitados ao equipamento e às condições experimentais descritas. Novas evidências, correções técnicas e atualizações relevantes poderão ser incorporadas às versões posteriores deste artigo.</em></p>
+<hr />
+</div></article></div></main>
+<script src="/js/portfolio.js"></script></body></html>
